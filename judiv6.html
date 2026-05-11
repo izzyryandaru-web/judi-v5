@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GACHA KUIS - Dapatkan Koin dengan Bermain Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0a0e1a 0%, #101624 100%);
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.08), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Navigasi antar halaman */
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 8px;
+            justify-content: center;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #ffd700;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #ffd700;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-btn.active {
+            background: #ffd700;
+            color: #0a0e1a;
+        }
+        .page {
+            display: none;
+        }
+        .page.active-page {
+            display: block;
+        }
+
+        /* Kartu saldo */
+        .balance-card {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .balance-label {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ffd700;
+            text-transform: uppercase;
+        }
+
+        .balance-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .currency-icon {
+            font-size: 1.5rem;
+            margin-right: 5px;
+            color: #ffd700;
+        }
+
+        /* Kartu gacha utama */
+        .gacha-card {
+            background: rgba(10, 14, 26, 0.8);
+            backdrop-filter: blur(16px);
+            border-radius: 60px;
+            padding: 28px 24px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+
+        .slot-machine {
+            background: #0a0e1a;
+            border-radius: 50px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #ffd70033;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-box {
+            background: #000000aa;
+            border-radius: 40px;
+            padding: 35px 15px;
+            text-align: center;
+            border: 2px solid #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .result-answer {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            word-break: break-word;
+        }
+
+        .bet-control {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .bet-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .bet-btn.active {
+            background: #ffd700;
+            color: #0a0e1a;
+        }
+        .spin-main, .quick-spin {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border: none;
+            padding: 14px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            color: #0a0e1a;
+            margin: 10px 0;
+        }
+        .quick-spin {
+            background: linear-gradient(135deg, #ff8800, #ff5500);
+            font-size: 1rem;
+        }
+        .reward-list {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 40px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        .reward-title {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .reward-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .reward-badge {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .jackpot {
+            background: linear-gradient(135deg, #ff3366, #ff6600);
+            border-radius: 40px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* Tetris Game */
+        .tetris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tetris-board {
+            background: #0a0a1a;
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(10, 28px);
+            background-color: #1a1a2e;
+        }
+        .tetris-cell {
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .tetris-cell.filled {
+            background: #ffd700;
+        }
+        .tetris-info {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .tetris-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .tetris-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .game-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .game-btn.primary {
+            background: #ffd700;
+            color: #0a0e1a;
+        }
+
+        /* Mole Game */
+        .mole-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .mole-hole {
+            background: rgba(0, 0, 0, 0.5);
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            border: 2px solid #ffd700;
+        }
+        .mole-hole.active {
+            background: #ffd700;
+            color: #0a0e1a;
+            transform: scale(1.05);
+        }
+        .mole-score {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 10px 0;
+            color: #ffd700;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: #ffd700;
+            font-weight: bold;
+            z-index: 1000;
+            transition: transform 0.3s;
+            border: 1px solid #ffd700;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Saldo -->
+    <div class="balance-card">
+        <div class="balance-label"><span class="currency-icon">🪙</span> MY CASH</div>
+        <div class="balance-amount" id="balanceAmount">0</div>
+    </div>
+
+    <!-- Navigasi -->
+    <div class="nav-bar">
+        <button class="nav-btn active" data-page="gacha">🎰 GACHA</button>
+        <button class="nav-btn" data-page="tetris">🎮 TETRIS</button>
+        <button class="nav-btn" data-page="mole">🐭 PUKUL TIKUS</button>
+    </div>
+
+    <!-- Halaman Gacha -->
+    <div id="gacha" class="page active-page">
+        <div class="gacha-card">
+            <div class="title">🎰 GACHA FORTUNA 🎰</div>
+            <div class="jackpot" id="jackpotInfo">🔥 JACKPOT 🔥 <span id="jackpotAmount">10000</span> 🪙</div>
+            <div class="slot-machine">
+                <div class="result-box">
+                    <div class="result-answer" id="resultAnswer">💎 ??? 💎</div>
+                </div>
+                <div class="bet-control">
+                    <button class="bet-btn" data-bet="100">100 🪙</button>
+                    <button class="bet-btn" data-bet="500">500 🪙</button>
+                    <button class="bet-btn" data-bet="1000">1000 🪙</button>
+                    <button class="bet-btn" data-bet="custom">✨ CUSTOM</button>
+                </div>
+                <button class="spin-main" id="spinBtn">✨ SPIN ✨</button>
+                <button class="quick-spin" id="quickSpinBtn">⚡ SPIN CEPAT (INSTAN) ⚡</button>
+                <div style="text-align: center; font-size: 0.7rem; margin-top: 10px;">Taruhan: <strong id="currentBetDisplay">100</strong> 🪙</div>
+            </div>
+            <div class="reward-list">
+                <div class="reward-title">🏆 HADIAH & PROBABILITAS</div>
+                <div class="reward-items" id="rewardItems"></div>
+            </div>
+            <div class="reward-list">
+                <div class="reward-title">📜 RIWAYAT SPIN</div>
+                <div class="reward-items" id="historyList" style="max-height: 100px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Tetris -->
+    <div id="tetris" class="page">
+        <div class="gacha-card">
+            <div class="title">🎮 TETRIS</div>
+            <div class="subtitle">Setiap 100 poin = 200 🪙</div>
+            <div class="tetris-container">
+                <div class="tetris-board" id="tetrisBoard"></div>
+                <div class="tetris-info">
+                    <div>SCORE: <span id="tetrisScore">0</span></div>
+                    <div>KOIN DIDAPAT: <span id="tetrisEarn">0</span> 🪙</div>
+                </div>
+                <div class="tetris-controls">
+                    <button class="game-btn" id="tetrisLeft">◀</button>
+                    <button class="game-btn" id="tetrisRight">▶</button>
+                    <button class="game-btn" id="tetrisRotate">🔄</button>
+                    <button class="game-btn" id="tetrisDown">▼</button>
+                    <button class="game-btn primary" id="tetrisResetBtn">Reset Game</button>
+                    <button class="game-btn primary" id="claimTetrisBtn">💰 CLAIM KOIN</button>
+                </div>
+                <div class="shortcut-info" style="font-size:0.7rem; margin-top:10px;">←→ gerak, ↑ rotasi, ↓ turun, Spasi drop</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Pukul Tikus -->
+    <div id="mole" class="page">
+        <div class="gacha-card">
+            <div class="title">🐭 PUKUL TIKUS</div>
+            <div class="subtitle">Setiap tikus = 50 🪙</div>
+            <div class="mole-score">Skor: <span id="moleScore">0</span></div>
+            <div class="mole-grid" id="moleGrid"></div>
+            <div class="tetris-controls">
+                <button class="game-btn primary" id="moleStartBtn">Mulai Game</button>
+                <button class="game-btn" id="moleStopBtn">Stop</button>
+                <button class="game-btn primary" id="claimMoleBtn">💰 CLAIM KOIN</button>
+            </div>
+            <div id="moleTimer" style="text-align:center; margin-top:10px;">Waktu: 30s</div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ========== AUDIO (suara klik & spin) ==========
+    let audioCtx = null;
+    function playClickSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.08;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.2);
+            osc.stop(audioCtx.currentTime + 0.2);
+        } catch(e) {}
+    }
+    function playSpinSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 440;
+            gain.gain.value = 0.1;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+            osc.stop(audioCtx.currentTime + 0.3);
+        } catch(e) {}
+    }
+
+    // ========== DATA GACHA ==========
+    let balance = 0;
+    let currentBet = 100;
+    let jackpot = 10000;
+    let history = [];
+
+    // Probabilitas: Kalah 35%, Cherry 25% (x1.5), Orange 20% (x2), Crown 15% (x10), Rainbow Jackpot 5%
+    const prizes = [
+        { name: "❌ ZONK (KALAH)", multiplier: 0, weight: 35, isLoss: true },
+        { name: "🍒 CHERRY", multiplier: 1.5, weight: 25, minWin: 1.5 },
+        { name: "🍊 ORANGE", multiplier: 2, weight: 20, minWin: 2 },
+        { name: "👑 CROWN", multiplier: 10, weight: 15, minWin: 10 },
+        { name: "🌈 RAINBOW", multiplier: 0, weight: 5, isJackpot: true }
+    ];
+    let totalWeight = 100;
+
+    // DOM Gacha
+    const balanceEl = document.getElementById('balanceAmount');
+    const spinBtn = document.getElementById('spinBtn');
+    const quickSpinBtn = document.getElementById('quickSpinBtn');
+    const resultAnswer = document.getElementById('resultAnswer');
+    const currentBetDisplay = document.getElementById('currentBetDisplay');
+    const jackpotAmountSpan = document.getElementById('jackpotAmount');
+    const historyListEl = document.getElementById('historyList');
+    const rewardItemsContainer = document.getElementById('rewardItems');
+
+    function renderPrizes() {
+        rewardItemsContainer.innerHTML = '';
+        prizes.forEach(p => {
+            const badge = document.createElement('div');
+            badge.className = 'reward-badge';
+            if (p.isJackpot) badge.innerHTML = `🌈 RAINBOW (JACKPOT) (5%)`;
+            else if (p.isLoss) badge.innerHTML = `❌ ZONK (35%)`;
+            else if (p.name === "🍒 CHERRY") badge.innerHTML = `🍒 CHERRY x1.5 (25%)`;
+            else if (p.name === "🍊 ORANGE") badge.innerHTML = `🍊 ORANGE x2 (20%)`;
+            else if (p.name === "👑 CROWN") badge.innerHTML = `👑 CROWN x10 (15%)`;
+            rewardItemsContainer.appendChild(badge);
+        });
+    }
+
+    function updateBalanceUI() {
+        balanceEl.innerText = Math.floor(balance);
+    }
+    function updateJackpotUI() { jackpotAmountSpan.innerText = jackpot; }
+    function addHistory(text) {
+        history.unshift(text);
+        if (history.length > 10) history.pop();
+        historyListEl.innerHTML = '';
+        if (history.length === 0) historyListEl.innerHTML = '<div class="reward-badge">Belum ada spin</div>';
+        else history.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'reward-badge';
+            div.innerText = h;
+            historyListEl.appendChild(div);
+        });
+    }
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.background = isError ? 'rgba(255,51,102,0.9)' : 'rgba(0,0,0,0.9)';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function getPrize() {
+        let rand = Math.random() * totalWeight;
+        let acum = 0;
+        for (let prize of prizes) {
+            acum += prize.weight;
+            if (rand <= acum) return prize;
+        }
+        return prizes[0];
+    }
+
+    function processSpin(isQuick = false) {
+        if (balance < currentBet) {
+            showToast(`💰 Saldo tidak cukup! Main game untuk dapat koin.`, true);
+            return false;
+        }
+        balance -= currentBet;
+        updateBalanceUI();
+        const final = getPrize();
+        let winAmount = 0;
+        let message = '';
+        let isLoss = false;
+        if (final.isJackpot) {
+            winAmount = jackpot;
+            balance += winAmount + currentBet;
+            jackpot = Math.max(5000, Math.floor(jackpot * 0.3) + 3000);
+            message = `🌈 RAINBOW JACKPOT! +${winAmount} 🪙`;
+            resultAnswer.innerText = '🌈 JACKPOT! 🌈';
+            addHistory(`🔥 JACKPOT! +${winAmount} 🪙`);
+            showToast(message);
+        } else if (final.isLoss) {
+            winAmount = 0;
+            isLoss = true;
+            message = `❌ ZONK! Kalah ${currentBet} 🪙`;
+            resultAnswer.innerText = '❌ ZONK (KALAH) ❌';
+            addHistory(`❌ KALAH! -${currentBet} 🪙`);
+            showToast(message, true);
+        } else {
+            winAmount = Math.floor(currentBet * final.multiplier);
+            balance += winAmount;
+            message = `${final.name} x${final.multiplier}! +${winAmount} 🪙`;
+            resultAnswer.innerText = final.name;
+            addHistory(`${final.name} → +${winAmount} 🪙`);
+            showToast(message);
+        }
+        // jackpot increment
+        jackpot += Math.floor(currentBet * 0.02);
+        if (jackpot < 5000) jackpot = 5000;
+        updateBalanceUI();
+        updateJackpotUI();
+        saveGameData();
+        if (!isQuick) playSpinSound();
+        else playClickSound(); // spin cepat tetap bunyi klik
+        return true;
+    }
+
+    // Spin dengan animasi (tradisional)
+    function spinWithAnimation() {
+        if (balance < currentBet) {
+            showToast(`💰 Saldo tidak cukup!`, true);
+            return;
+        }
+        playClickSound();
+        // Animasi singkat
+        let count = 0;
+        const interval = setInterval(() => {
+            const rand = prizes[Math.floor(Math.random() * prizes.length)];
+            let display = rand.isJackpot ? '🌈 ??? 🌈' : (rand.isLoss ? '❌ ??? ❌' : rand.name);
+            resultAnswer.innerText = display;
+            count++;
+            if (count >= 8) {
+                clearInterval(interval);
+                processSpin(false);
+            }
+        }, 60);
+    }
+
+    // Quick spin (instan tanpa animasi)
+    function quickSpin() {
+        if (balance < currentBet) {
+            showToast(`💰 Saldo tidak cukup!`, true);
+            return;
+        }
+        playClickSound();
+        processSpin(true);
+    }
+
+    // Set taruhan
+    function setBet(amount) {
+        if (amount === 'custom') {
+            let custom = prompt("Taruhan (min 50, max 5000):", "500");
+            if (custom && !isNaN(custom)) {
+                let betVal = parseInt(custom);
+                if (betVal < 50) betVal = 50;
+                if (betVal > 5000) betVal = 5000;
+                currentBet = betVal;
+            } else return;
+        } else {
+            currentBet = amount;
+        }
+        currentBetDisplay.innerText = currentBet;
+        document.querySelectorAll('.bet-btn').forEach(btn => {
+            if (btn.dataset.bet == amount || (amount === 'custom' && btn.dataset.bet === 'custom')) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        saveGameData();
+    }
+
+    // ========== TETRIS GAME ==========
+    let tetrisGrid = Array(20).fill().map(() => Array(10).fill(0));
+    let tetrisScore = 0;
+    let tetrisActive = null, tetrisNext = null;
+    let tetrisInterval = null;
+    const tetrisShapes = [
+        { shape: [[1,1,1,1]], color: 'gold' },
+        { shape: [[1,1],[1,1]], color: 'yellow' },
+        { shape: [[0,1,0],[1,1,1]], color: 'purple' },
+        { shape: [[1,0,0],[1,1,1]], color: 'orange' },
+        { shape: [[0,0,1],[1,1,1]], color: 'blue' },
+        { shape: [[0,1,1],[1,1,0]], color: 'green' },
+        { shape: [[1,1,0],[0,1,1]], color: 'red' }
+    ];
+    function randomTetrisPiece() { 
+        let idx = Math.floor(Math.random() * tetrisShapes.length);
+        return { shape: tetrisShapes[idx].shape.map(row => [...row]), color: tetrisShapes[idx].color };
+    }
+    function drawTetrisBoard() {
+        const boardDiv = document.getElementById('tetrisBoard');
+        boardDiv.innerHTML = '';
+        for (let y = 0; y < 20; y++) {
+            for (let x = 0; x < 10; x++) {
+                const cell = document.createElement('div');
+                cell.className = 'tetris-cell';
+                if (tetrisGrid[y][x]) cell.classList.add('filled');
+                boardDiv.appendChild(cell);
+            }
+        }
+        if (tetrisActive) {
+            for (let y = 0; y < tetrisActive.shape.length; y++) {
+                for (let x = 0; x < tetrisActive.shape[0].length; x++) {
+                    if (tetrisActive.shape[y][x]) {
+                        const idx = (tetrisActive.y + y) * 10 + (tetrisActive.x + x);
+                        if (idx >= 0 && idx < 200) boardDiv.children[idx].classList.add('filled');
+                    }
+                }
+            }
+        }
+    }
+    function collisionTetris() {
+        for (let y = 0; y < tetrisActive.shape.length; y++) {
+            for (let x = 0; x < tetrisActive.shape[0].length; x++) {
+                if (tetrisActive.shape[y][x]) {
+                    let bx = tetrisActive.x + x, by = tetrisActive.y + y;
+                    if (bx < 0 || bx >= 10 || by >= 20 || by < 0) return true;
+                    if (by >= 0 && tetrisGrid[by][bx]) return true;
+                }
+            }
+        }
+        return false;
+    }
+    function mergeTetris() {
+        for (let y = 0; y < tetrisActive.shape.length; y++) {
+            for (let x = 0; x < tetrisActive.shape[0].length; x++) {
+                if (tetrisActive.shape[y][x]) {
+                    let bx = tetrisActive.x + x, by = tetrisActive.y + y;
+                    if (by >= 0) tetrisGrid[by][bx] = tetrisActive.color;
+                }
+            }
+        }
+        let linesCleared = 0;
+        for (let y = 19; y >= 0; y--) {
+            if (tetrisGrid[y].every(cell => cell !== 0)) {
+                tetrisGrid.splice(y, 1);
+                tetrisGrid.unshift(Array(10).fill(0));
+                y++;
+                linesCleared++;
+            }
+        }
+        if (linesCleared > 0) {
+            tetrisScore += linesCleared === 1 ? 100 : linesCleared === 2 ? 300 : linesCleared === 3 ? 500 : 800;
+            document.getElementById('tetrisScore').innerText = tetrisScore;
+            document.getElementById('tetrisEarn').innerText = Math.floor(tetrisScore / 100) * 200;
+        }
+        spawnTetrisPiece();
+        drawTetrisBoard();
+    }
+    function spawnTetrisPiece() {
+        tetrisActive = { ...tetrisNext, x: Math.floor((10 - tetrisNext.shape[0].length) / 2), y: 0 };
+        tetrisNext = randomTetrisPiece();
+        if (collisionTetris()) {
+            if (tetrisInterval) clearInterval(tetrisInterval);
+            alert(`Game Over! Score: ${tetrisScore}`);
+            tetrisReset();
+        }
+        drawTetrisBoard();
+    }
+    function moveTetris(dx, dy) {
+        if (!tetrisActive) return;
+        tetrisActive.x += dx;
+        tetrisActive.y += dy;
+        if (collisionTetris()) {
+            tetrisActive.x -= dx;
+            tetrisActive.y -= dy;
+            if (dy === 1) mergeTetris();
+        }
+        drawTetrisBoard();
+    }
+    function rotateTetris() {
+        const orig = tetrisActive.shape;
+        tetrisActive.shape = tetrisActive.shape[0].map((_, i) => tetrisActive.shape.map(row => row[i]).reverse());
+        if (collisionTetris()) tetrisActive.shape = orig;
+        drawTetrisBoard();
+    }
+    function hardDrop() {
+        while (!collisionTetris()) tetrisActive.y++;
+        tetrisActive.y--;
+        mergeTetris();
+        drawTetrisBoard();
+    }
+    function tetrisReset() {
+        if (tetrisInterval) clearInterval(tetrisInterval);
+        tetrisGrid = Array(20).fill().map(() => Array(10).fill(0));
+        tetrisScore = 0;
+        document.getElementById('tetrisScore').innerText = '0';
+        document.getElementById('tetrisEarn').innerText = '0';
+        tetrisNext = randomTetrisPiece();
+        spawnTetrisPiece();
+        tetrisInterval = setInterval(() => { if (tetrisActive) moveTetris(0, 1); }, 400);
+    }
+    function claimTetrisCoins() {
+        let earn = Math.floor(tetrisScore / 100) * 200;
+        if (earn > 0) {
+            balance += earn;
+            updateBalanceUI();
+            showToast(`💰 +${earn} 🪙 dari Tetris!`, false);
+            tetrisScore = 0;
+            document.getElementById('tetrisScore').innerText = '0';
+            document.getElementById('tetrisEarn').innerText = '0';
+            saveGameData();
+        } else {
+            showToast(`Belum ada poin yang bisa diklaim.`, true);
+        }
+    }
+
+    // ========== PUKUL TIKUS ==========
+    let moleScore = 0, moleActive = false, moleInt = null, moleTimerInt = null, moleHoles = [];
+    function buildMoleGrid() {
+        const grid = document.getElementById('moleGrid');
+        grid.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+            const hole = document.createElement('div');
+            hole.className = 'mole-hole';
+            hole.addEventListener('click', () => {
+                if (moleActive && hole.classList.contains('active')) {
+                    moleScore++;
+                    document.getElementById('moleScore').innerText = moleScore;
+                    hole.classList.remove('active');
+                    hole.innerText = '';
+                    playClickSound();
+                }
+            });
+            grid.appendChild(hole);
+        }
+        moleHoles = document.querySelectorAll('.mole-hole');
+    }
+    function startMole() {
+        if (moleActive) return;
+        moleScore = 0;
+        moleActive = true;
+        document.getElementById('moleScore').innerText = '0';
+        if (moleInt) clearInterval(moleInt);
+        moleInt = setInterval(() => {
+            if (!moleActive) return;
+            moleHoles.forEach(h => { h.classList.remove('active'); h.innerText = ''; });
+            let rand = Math.floor(Math.random() * 9);
+            moleHoles[rand].classList.add('active');
+            moleHoles[rand].innerText = '🐭';
+        }, 800);
+        let time = 30;
+        moleTimerInt = setInterval(() => {
+            time--;
+            document.getElementById('moleTimer').innerText = `Waktu: ${time}s`;
+            if (time <= 0) {
+                stopMole();
+                showToast(`Game selesai! Skor: ${moleScore}`, false);
+            }
+        }, 1000);
+    }
+    function stopMole() {
+        if (moleInt) clearInterval(moleInt);
+        if (moleTimerInt) clearInterval(moleTimerInt);
+        moleActive = false;
+        moleHoles.forEach(h => { h.classList.remove('active'); h.innerText = ''; });
+    }
+    function claimMoleCoins() {
+        let earn = moleScore * 50;
+        if (earn > 0) {
+            balance += earn;
+            updateBalanceUI();
+            showToast(`💰 +${earn} 🪙 dari Pukul Tikus!`, false);
+            moleScore = 0;
+            document.getElementById('moleScore').innerText = '0';
+            saveGameData();
+            stopMole();
+        } else {
+            showToast(`Belum ada tikus yang dipukul.`, true);
+        }
+    }
+
+    // ========== SAVE & LOAD ==========
+    function saveGameData() {
+        localStorage.setItem('gachaKuis2_balance', balance);
+        localStorage.setItem('gachaKuis2_currentBet', currentBet);
+        localStorage.setItem('gachaKuis2_jackpot', jackpot);
+        localStorage.setItem('gachaKuis2_history', JSON.stringify(history));
+    }
+    function loadGameData() {
+        const savedBalance = localStorage.getItem('gachaKuis2_balance');
+        if (savedBalance !== null) balance = parseInt(savedBalance);
+        const savedBet = localStorage.getItem('gachaKuis2_currentBet');
+        if (savedBet !== null) currentBet = parseInt(savedBet);
+        if (currentBet < 50) currentBet = 100;
+        const savedJackpot = localStorage.getItem('gachaKuis2_jackpot');
+        if (savedJackpot !== null) jackpot = parseInt(savedJackpot);
+        const savedHistory = localStorage.getItem('gachaKuis2_history');
+        if (savedHistory !== null) history = JSON.parse(savedHistory);
+        if (balance < 0) balance = 0;
+        if (jackpot < 5000) jackpot = 10000;
+        updateBalanceUI();
+        updateJackpotUI();
+        currentBetDisplay.innerText = currentBet;
+        historyListEl.innerHTML = '';
+        if (history.length === 0) historyListEl.innerHTML = '<div class="reward-badge">Belum ada spin</div>';
+        else history.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'reward-badge';
+            div.innerText = h;
+            historyListEl.appendChild(div);
+        });
+        document.querySelectorAll('.bet-btn').forEach(btn => {
+            if (btn.dataset.bet == currentBet) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    // ========== NAVIGASI ==========
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pageId = btn.dataset.page;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+            if (pageId === 'tetris') tetrisReset();
+            if (pageId === 'mole') buildMoleGrid();
+            playClickSound();
+        });
+    });
+
+    // Event Listeners Gacha
+    document.querySelectorAll('.bet-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            let val = btn.dataset.bet;
+            if (val === 'custom') setBet('custom');
+            else setBet(parseInt(val));
+        });
+    });
+    spinBtn.addEventListener('click', spinWithAnimation);
+    quickSpinBtn.addEventListener('click', quickSpin);
+
+    // Tetris Listeners
+    document.getElementById('tetrisLeft').addEventListener('click', () => moveTetris(-1, 0));
+    document.getElementById('tetrisRight').addEventListener('click', () => moveTetris(1, 0));
+    document.getElementById('tetrisRotate').addEventListener('click', rotateTetris);
+    document.getElementById('tetrisDown').addEventListener('click', () => moveTetris(0, 1));
+    document.getElementById('tetrisResetBtn').addEventListener('click', tetrisReset);
+    document.getElementById('claimTetrisBtn').addEventListener('click', claimTetrisCoins);
+    document.addEventListener('keydown', (e) => {
+        if (document.getElementById('tetris').classList.contains('active-page')) {
+            if (e.key === 'ArrowLeft') moveTetris(-1, 0);
+            else if (e.key === 'ArrowRight') moveTetris(1, 0);
+            else if (e.key === 'ArrowDown') moveTetris(0, 1);
+            else if (e.key === 'ArrowUp') rotateTetris();
+            else if (e.key === ' ') hardDrop();
+        }
+    });
+
+    // Mole Listeners
+    document.getElementById('moleStartBtn').addEventListener('click', startMole);
+    document.getElementById('moleStopBtn').addEventListener('click', stopMole);
+    document.getElementById('claimMoleBtn').addEventListener('click', claimMoleCoins);
+
+    // Inisialisasi
+    renderPrizes();
+    loadGameData();
+    tetrisNext = randomTetrisPiece();
+    tetrisReset();
+    buildMoleGrid();
+    showToast("✨ Main game untuk dapat koin, lalu spin! ✨", false);
+</script>
+</body>
+</html>
